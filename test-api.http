@@ -1,0 +1,20 @@
+@BASE_URL = http://localhost:3000
+
+### POST /api/auth/register
+POST {{BASE_URL}}/api/auth/register
+
+### POST /api/auth/login
+POST {{BASE_URL}}/api/auth/login
+Content-Type: application/json
+
+{
+    "identity": "kt@gmail.com",
+    "password": "123456"
+}
+
+### GET /api/auth/me
+GET {{BASE_URL}}/api/auth/me
+
+
+### POST /api/post
+POST {{BASE_URL}}/api/post
