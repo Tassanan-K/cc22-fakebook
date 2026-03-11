@@ -1,5 +1,7 @@
 import express from "express"
 import authRoute from "./routes/auth.route.js"
+import notFoundMiddleware from './middlewares/notFound.middleware.js'
+import errorMiddleware from './middlewares/error.middleware.js'
 
 const app = express()
 
@@ -18,5 +20,11 @@ app.use("/api/post", (req, res) => {
 app.use("/api/like", (req, res) => {
     res.send("like service")
 })
+
+//not found
+app.use(notFoundMiddleware)
+
+//middleware เมื่อมี err ที่ path ด้านบน
+app.use(errorMiddleware)
 
 export default app
