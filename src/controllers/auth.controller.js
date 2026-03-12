@@ -1,55 +1,80 @@
 import createHttpError from "http-errors"
-import identityKeyUtil from "../utils/identity-key.util.js"
 import {prisma} from "../lib/prisma.js"
-import bcrypt from "bcrypt"
+import { loginSchema, registerSchema } from "../validations/schema.js"
+import bcrypt from 'bcrypt'
+import jwt from 'jsonwebtoken'
+import {createUser, getUserby } from "../services/user.service.js"
+
 
 export async function register (req, res, next) {
-    const {identity, firstName, lastName, password, confirmPassword} = req.body
 
     //validation
-    if (!identity.trim() || !firstName.trim() || !lastName.trim() || !password.trim() || !confirmPassword.trim()) {
-        return next(createHttpError[400]('fill all inputs'))
-    }
-    if (confirmPassword !== password) {
-        return next(createHttpError[400]('check confirm-password'))
-    }
+   const data = await registerSchema.parseAsync(req.body)
+   console.log('data',data)
 
     //check identity is email or mobile
-    const identityKey = identityKeyUtil(identity)
-    if(!identityKey) {
-        return next(createHttpError[400]('Identity must be email or phone number'))
-    }
+    const identityKey = data.email ? "email" : "mobile"
 
     //find user for non-duplicate
-    const foundUser = await prisma.user.findUnique({
-        where: {[identityKey]: identity}
-    })
+    // const foundUser = await prisma.user.findUnique({
+    //     where: {[identityKey]: data[identityKey]}
+    // })
+    const foundUser = await getUserby(identityKey, data[identityKey])
     // console.log(foundUser)
 
     if (foundUser) {
         return next (createHttpError[409]("This user already register"))
     }
 
-    const newUser = {
-        [identityKey]: identity,
-        password: await bcrypt.hash(password, 10),
-        firstName: firstName,
-        lastName: lastName
+    const createdUser = await createUser (data)
+
+    const userInfo = {
+        id: createdUser.id,
+        [identityKey]: data[identityKey],
+        firstName: createdUser.firstName,
+        lastName: createdUser.lastName
     }
-    const result = await prisma.user.create({
-        data: newUser
-    })
 
     res.json({
         message: "Register successful",
-        result: result
+        user: userInfo
     })
 }
 
 export async function login (req, res, next) {
+    //validation
+    const data = loginSchema.parse(req.body)
+    const identityKey = data.email ? "email" : "mobile"
+
+    //find user in DB
+    const foundUser = await prisma.user.findFirst({
+        where: {[identityKey]: data[identityKey]}
+    })
+    if(!foundUser) {
+        return next(createHttpError[401]("Invalid login 1"))
+    }
+
+    //check password
+    let pwOk = await bcrypt.compare(data.password, foundUser.password)
+    if (!pwOk) {
+        return next(createHttpError[401]("Invalid login 2"))
+    }
+
+    //create token
+    const payload = { id: foundUser.id}
+    const token = jwt.sign(payload, process.env.JWT_SECRET, {
+        algorithm: 'HS256',
+        expiresIn: '15d'
+    })
+
+    //rip password, createdAt, updatedAt
+    const {password, createdAt, updatedAt, ...userInfo} = foundUser
+
+
     res.json({
-        msg: "Login Controller",
-        body: req.body
+        message: "Login Successful",
+        token: token,
+        user: userInfo
     })
 }
 

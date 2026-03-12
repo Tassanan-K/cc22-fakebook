@@ -6,9 +6,9 @@ POST {{BASE_URL}}/api/auth/register
 content-type: application/json
 
 {
- #"identity" : "kathi",
- "identity" : "1234567890",
- "identity" : "someone@ggg.mail",
+ #"identity" : "kathi@gmail.com",
+ "identity" : "0000000000",
+ #"identity" : "someone@gmail.com",
  "firstName" : "someone",
  "lastName" : "codecamp",
  "password" : "123456",
