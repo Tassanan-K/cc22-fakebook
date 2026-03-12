@@ -11,8 +11,7 @@ JWT_SECRET=cc22fakebook
 |path |method |authen |params |query |body |
 |:-- |:-- |:-- |:-- |:-- |:-- |
 |/api/auth/login|post|-|-|-| {identity, password}
-|/api/auth/register|post|-|-|-| {identity, password}
-|/api/auth/login|post|-|-|-| {identity, firstname, lastname, password, confirmPassword}
+|/api/auth/register|post|-|-|-| {identity, firstname, lastname, password, confirmPassword}
 |/api/auth/me|get|y|-|-|-| 
 |/api/auth/post|get|y|-|-|-| 
 |/api/auth/post|post|y|-|-|-| 

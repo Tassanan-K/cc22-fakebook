@@ -1,16 +1,30 @@
 @BASE_URL = http://localhost:3000
 
+
 ### POST /api/auth/register
-POST {{BASE_URL}}/api/auth/registe
+POST {{BASE_URL}}/api/auth/register
+content-type: application/json
+
+{
+ #"identity" : "kathi",
+ "identity" : "1234567890",
+ "identity" : "someone@ggg.mail",
+ "firstName" : "someone",
+ "lastName" : "codecamp",
+ "password" : "123456",
+ "confirmPassword" : "123456"
+}
+
 
 ### POST /api/auth/login
 POST {{BASE_URL}}/api/auth/login
 Content-Type: application/json
 
 {
-    "identity": "kt@gmail.com",
-    "password": "123456"
+  "identity": "kt@gmail.com",
+  "password": "123456"
 }
+
 
 ### GET /api/auth/me
 GET {{BASE_URL}}/api/auth/me
